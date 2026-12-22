@@ -4,8 +4,8 @@
 #include <stdint.h>
 
 #define PMM_POOL_BASE  0x41000000UL
-#define PMM_PAGE_SIZE  4096UL
-#define PMM_MAX_PAGES  4096U
+#define PMM_PAGE_SIZE  16384UL
+#define PMM_MAX_PAGES  16384U
 
 void pmm_init(void);
 uint64_t pmm_alloc_page(void);

@@ -1,5 +1,6 @@
 # AegisHV v1.0.0 — Bare-Metal ARM64 AI Agent & WebAssembly Micro-Hypervisor
 
+[![CI Build](https://github.com/Sasy-OS-Dev/aegishv/actions/workflows/build.yml/badge.svg)](https://github.com/Sasy-OS-Dev/aegishv/actions/workflows/build.yml)
 [![Release](https://img.shields.io/badge/release-v1.0.0-0284c7.svg)](../../releases)
 [![Arch](https://img.shields.io/badge/arch-ARM64%20EL2-4ade80.svg)](#architecture)
 [![License](https://img.shields.io/badge/license-AGPLv3%20%2F%20Commercial-orange.svg)](LICENSE)
@@ -7,6 +8,8 @@
 **AegisHV** is a zero-Linux, Type-1 bare-metal hypervisor written in C and ARMv8-A assembly (`EL2`) designed for hardware-isolated **WebAssembly (WASM/WASI)** and **AI agent** execution.
 
 It boots natively via **Tianocore EDK2 UEFI (`BOOTAA64.EFI`) + ACPI 2.0+**, initializes **GICv2/GICv3**, **PCIe ECAM**, **NVMe 1.4**, and **Virtio-MMIO / Virtio-PCIe**, and exposes a signed (**HMAC-SHA256**) Control Plane with a live web dashboard.
+
+See [Architecture Diagram](docs/ARCHITECTURE.md), [Changelog](CHANGELOG.md), and [Contributing](CONTRIBUTING.md).
 
 ## Highlights
 - **Real UEFI + ACPI Boot Chain:** Custom PE32+ `BOOTAA64.EFI` bootloader loads the `EL2` kernel from a FAT32 EFI partition, collects ACPI (`RSDP/XSDT/MADT/MCFG/SPCR`) & FDT tables, calls `ExitBootServices()`, cleans D-cache (`dc civac`), and enters `EL2`.

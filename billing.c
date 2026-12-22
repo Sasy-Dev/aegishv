@@ -10,15 +10,15 @@ void billing_init(void) {
     memset(tenants, 0, sizeof(tenants));
     memcpy(tenants[0].api_key, "sk-free-001", 12); memcpy(tenants[0].hmac_secret, "hmac-secret-free-001", 21);
     memcpy(tenants[0].name, "Free-Sandbox", 13); tenants[0].tier = TIER_FREE; tenants[0].balance_microusd = 5000;
-    tenants[0].watchdog_ms = 10; tenants[0].max_cow_pages = 32; tenants[0].allow_net = 0;
+    tenants[0].watchdog_ms = 10; tenants[0].max_cow_pages = 64; tenants[0].allow_net = 0;
 
     memcpy(tenants[1].api_key, "sk-pro-001", 11); memcpy(tenants[1].hmac_secret, "hmac-secret-pro-001", 20);
     memcpy(tenants[1].name, "Pro-AgentCloud", 15); tenants[1].tier = TIER_PRO; tenants[1].balance_microusd = 1000000;
-    tenants[1].watchdog_ms = 35; tenants[1].max_cow_pages = 128; tenants[1].allow_net = 1;
+    tenants[1].watchdog_ms = 35; tenants[1].max_cow_pages = 256; tenants[1].allow_net = 1;
 
     memcpy(tenants[2].api_key, "sk-ent-999", 11); memcpy(tenants[2].hmac_secret, "hmac-secret-ent-999", 20);
     memcpy(tenants[2].name, "Enterprise-AI", 14); tenants[2].tier = TIER_ENTERPRISE; tenants[2].balance_microusd = 50000000;
-    tenants[2].watchdog_ms = 150; tenants[2].max_cow_pages = 264; tenants[2].allow_net = 1;
+    tenants[2].watchdog_ms = 150; tenants[2].max_cow_pages = 520; tenants[2].allow_net = 1;
 }
 
 tenant_t *billing_lookup_key(const char *api_key) {

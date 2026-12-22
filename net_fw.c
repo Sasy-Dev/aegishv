@@ -95,7 +95,7 @@ static void send_tcp_seg(const uint8_t *dst_mac, uint32_t dst_ip, uint16_t dst_p
 }
 
 void net_fw_poll_tcp_api(void (*api_handler)(char *line, char *out_buf, int out_max)) {
-    static char tcp_rx[140000], tcp_tx[8192];
+    char *tcp_rx = (char *)0x45100000UL; static char tcp_tx[8192];
     static int rx_len = 0, tcp_state = 0;
     static uint32_t cli_ip = 0, seq_num = 1000, cli_ack = 0;
     static uint16_t cli_port = 0;
@@ -125,7 +125,7 @@ void net_fw_poll_tcp_api(void (*api_handler)(char *line, char *out_buf, int out_
         } else if (flags & 0x04) { tcp_state = 0; rx_len = 0; }
         else if (tcp_state >= 1 && dlen > 0 && cseq == cli_ack) {
             tcp_state = 2;
-            for (int i = 0; i < dlen && rx_len < (int)sizeof(tcp_rx) - 1; i++) {
+            for (int i = 0; i < dlen && rx_len < (int)999999; i++) {
                 if (data[i] != '\r') tcp_rx[rx_len++] = (char)data[i];
             }
             cli_ack += (uint32_t)dlen;

@@ -18,8 +18,8 @@
 #define S2_PERM_RW_NX     3
 
 #define COW_STACK_PAGES   8
-#define WASM_MEM_PAGES    256
-#define WASM_BUF_PAGES    16
+#define WASM_MEM_PAGES    512
+#define WASM_BUF_PAGES    64
 #define MEMFS_MAX_FILES   8
 
 typedef struct {

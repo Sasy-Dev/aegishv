@@ -307,7 +307,7 @@ static void emit_json_body(sandbox_vm_t *vm, uint32_t cid, tenant_t *t, int rc,
 }
 static void handle_api_line(char *line) {
         if (strncmp(line, "STATUS_JSON", 11) == 0) {
-        uart1_puts("{\"version\":\"4.0\",\"el\":"); uart1_put_dec(read_current_el());
+        uart1_puts("{\"version\":\"1.1.0\",\"el\":"); uart1_put_dec(read_current_el());
         uart1_puts(",\"gic\":"); uart1_put_dec((uint64_t)gic_get_version());
         uart1_puts(",\"fdt\":"); uart1_put_dec((uint64_t)g_hw.fdt_found);
         uart1_puts(",\"cores\":"); uart1_put_dec(online_count);
@@ -331,7 +331,7 @@ static void handle_api_line(char *line) {
         t->last_ts = ts; uint32_t target_cpu = next_rr_cpu; next_rr_cpu = (next_rr_cpu + 1) % online_count;
         sandbox_vm_t *vm = &vms[target_cpu]; stage2_vm_reset_cow(vm);
         if (is_wasm) {
-            static uint8_t wasm_up[WASM_BUF_MAX]; uint32_t wl=0;
+            uint8_t *wasm_up = (uint8_t *)0x45400000UL; uint32_t wl=0;
             while (p[0] && p[1] && wl < WASM_BUF_MAX) {
                 uint8_t hi=hex_nib(p[0]), lo=hex_nib(p[1]); if (hi==0xFF||lo==0xFF) break;
                 wasm_up[wl++] = (uint8_t)((hi<<4)|lo); p += 2;
@@ -386,7 +386,7 @@ static void handle_api_line(char *line) {
         key[ki] = '\0'; while (*p == ' ') p++;
         int err = 200; tenant_t *t = billing_auth(key, &err);
         if (!t) { uart1_puts(err == 402 ? "{\"error\":\"PAYMENT_REQUIRED\",\"code\":402}\n" : "{\"error\":\"UNAUTHORIZED\",\"code\":401}\n"); return; }
-        static uint8_t wasm_upload[WASM_BUF_MAX]; uint32_t wlen = 0;
+        uint8_t *wasm_upload = (uint8_t *)0x45400000UL; uint32_t wlen = 0;
         while (p[0] && p[1] && wlen < WASM_BUF_MAX) {
             uint8_t hi = hex_nib(p[0]), lo = hex_nib(p[1]);
             if (hi == 0xFF || lo == 0xFF) break;
@@ -468,7 +468,7 @@ void hv_main(uint64_t boot_arg) {
     for (uint16_t i = 0; i < MAX_CPUS; i++) stage2_vm_create(&vms[i], (uint16_t)(i + 1));
     boot_secondary_cores(); print_banner(); print_menu();
 
-    static char api_buf[140000]; int api_len = 0;
+    char *api_buf = (char *)0x45000000UL; int api_len = 0;
     while (1) {
         char ch;
         if (uart_try_getc(&ch)) {
@@ -505,7 +505,7 @@ void hv_main(uint64_t boot_arg) {
         while (uart1_try_getc(&ch)) {
             if (ch == '\r') continue;
             if (ch == '\n') { api_buf[api_len] = '\0'; if (api_len > 0) handle_api_line(api_buf); api_len = 0; }
-            else if (api_len < (int)sizeof(api_buf) - 1) api_buf[api_len++] = ch;
+            else if (api_len < (int)999999) api_buf[api_len++] = ch;
         }
     }
 }

@@ -1,0 +1,34 @@
+name: CI Build
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+  pull_request:
+    branches: [ main ]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang lld make
+
+      - name: Build AegisHV + BOOTAA64.EFI
+        run: make clean && make
+
+      - name: Upload Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: aegishv-arm64-binaries
+          path: |
+            aegis_hv.elf
+            esp/EFI/BOOT/BOOTAA64.EFI

@@ -50,12 +50,12 @@ void sha256(const uint8_t *msg, uint32_t len, uint8_t out[32]) {
 
 void hmac_sha256(const uint8_t *key, uint32_t klen, const uint8_t *msg, uint32_t mlen, uint8_t out[32]) {
     uint8_t k0[64], ipad[64], opad[64], inner[32], obuf[96];
-    static uint8_t tmp[140200];
+    uint8_t *tmp = (uint8_t *)0x45200000UL;
     memset(k0, 0, 64);
     if (klen > 64) sha256(key, klen, k0); else memcpy(k0, key, klen);
     for (int i = 0; i < 64; i++) { ipad[i] = k0[i] ^ 0x36; opad[i] = k0[i] ^ 0x5c; }
     memcpy(tmp, ipad, 64);
-    if (mlen > sizeof(tmp) - 64) mlen = (uint32_t)(sizeof(tmp) - 64);
+    if (mlen > 1000000U) mlen = (uint32_t)(1000000U);
     memcpy(tmp + 64, msg, mlen); sha256(tmp, 64 + mlen, inner);
     memcpy(obuf, opad, 64); memcpy(obuf + 64, inner, 32); sha256(obuf, 96, out);
 }
@@ -73,9 +73,9 @@ int hmac_verify_hex(const char *secret, const char *ts_str, const char *payload,
         if (hi < 0 || lo < 0) return 0;
         sig_bytes[i] = (uint8_t)((hi << 4) | lo);
     }
-    static uint8_t msg[140100];
+    uint8_t *msg = (uint8_t *)0x45300000UL;
     uint32_t tlen = (uint32_t)strlen(ts_str), plen = (uint32_t)strlen(payload);
-    if (tlen + 1 + plen > sizeof(msg)) return 0;
+    if (tlen + 1 + plen > 1000000U) return 0;
     memcpy(msg, ts_str, tlen); msg[tlen] = ':'; memcpy(msg + tlen + 1, payload, plen);
     hmac_sha256((const uint8_t *)secret, (uint32_t)strlen(secret), msg, tlen + 1 + plen, calc);
     uint8_t diff = 0;

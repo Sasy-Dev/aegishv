@@ -1,14 +1,14 @@
 #include "wasm_rt.h"
 #include "common.h"
 
-#define MAX_TYPES   24
-#define MAX_FUNCS   64
-#define MAX_GLOBALS 16
-#define MAX_TABLE   64
-#define MAX_LOCALS  256
-#define MAX_STACK   256
-#define MAX_CTRL    32
-#define MAX_CALLS   24
+#define MAX_TYPES   48
+#define MAX_FUNCS   128
+#define MAX_GLOBALS 32
+#define MAX_TABLE   128
+#define MAX_LOCALS  384
+#define MAX_STACK   384
+#define MAX_CTRL    48
+#define MAX_CALLS   32
 
 typedef union {
     int32_t i32; int64_t i64; float f32; double f64; uint32_t u32; uint64_t u64;
@@ -224,7 +224,7 @@ int wasm_exec_module(const uint8_t *mod, uint32_t len, int32_t *out_ret) {
             if (read_u32_leb(mod, &pos, sec_end) > 0) {
                 uint8_t fl = mod[pos++]; cur_mem_pages = read_u32_leb(mod, &pos, sec_end);
                 if (cur_mem_pages == 0) cur_mem_pages = 1;
-                if (cur_mem_pages > 16) cur_mem_pages = 16;
+                if (cur_mem_pages > 32) cur_mem_pages = 16;
                 if (fl) (void)read_u32_leb(mod, &pos, sec_end);
             }
         } else if (sec_id == 6) {
@@ -490,7 +490,7 @@ int wasm_exec_module(const uint8_t *mod, uint32_t len, int32_t *out_ret) {
         } else if (op == 0x3F) { pc++; stack[sp++].i32 = (int32_t)cur_mem_pages; }
         else if (op == 0x40) {
             pc++; uint32_t d = stack[--sp].u32;
-            if (cur_mem_pages + d <= 16) { stack[sp++].i32 = (int32_t)cur_mem_pages; cur_mem_pages += d; }
+            if (cur_mem_pages + d <= 32) { stack[sp++].i32 = (int32_t)cur_mem_pages; cur_mem_pages += d; }
             else stack[sp++].i32 = -1;
         } else if (op == 0x41) { stack[sp++].i32 = read_i32_leb(mod, &pc, fend); }
         else if (op == 0x42)   { stack[sp++].i64 = read_i64_leb(mod, &pc, fend); }
