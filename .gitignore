@@ -1,0 +1,11 @@
+*.o
+*.obj
+*.elf
+*.wasm
+*.img
+*.key
+*.crt
+esp/
+__pycache__/
+*.pyc
+.DS_Store
