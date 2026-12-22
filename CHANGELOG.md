@@ -15,3 +15,10 @@ Constant-time SHA-256 / HMAC-SHA256 verification inside EL2, zero-trust egress f
 - Expanded WASM binary upload buffer to **256 KB** (`64` pages) and WASM linear memory to **2 MB** (`512` lazy CoW pages).
 - Expanded PMM physical allocator pool to **64 MB** (`16,384` x 4 KB pages).
 - Relocated API/TCP/HMAC scratch buffers out of `.bss` to `0x45000000` for zero overlap with `.sandbox_rx`.
+
+## [v1.1.0] - 2026-12-22
+### Added
+- Multi-language WebAssembly examples (`examples/hello_c.c`, `hello_cpp.cpp`, `hello_rust.rs`, `hello_zig.zig`) and `run_all_langs.sh`.
+- Expanded WASM binary upload buffer to **256 KB** (`64` pages) and WASM linear memory to **2 MB** (`512` lazy CoW pages).
+- Expanded PMM physical allocator pool to **64 MB** (`16,384` x 4 KB pages).
+- Relocated API/TCP/HMAC scratch buffers out of `.bss` to `0x45000000` for zero overlap with `.sandbox_rx`.
