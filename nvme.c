@@ -2,6 +2,7 @@
 #include "pci.h"
 #include "pmm.h"
 #include "common.h"
+#include "spinlock.h"
 
 #define NVME_REG32(o) (*(volatile uint32_t *)(nvme_bar + (o)))
 #define NVME_REG64(o) (*(volatile uint64_t *)(nvme_bar + (o)))
@@ -14,6 +15,7 @@ extern void clean_dcache_range(uint64_t addr, uint64_t size);
 static uint64_t nvme_bar = 0;
 static uint32_t dstrd_bytes = 4;
 static int nvme_ready = 0;
+static spinlock_t nvme_lock = {0};
 static char model_str[44];
 
 static nvme_sqe_t *asq = 0, *iosq = 0;
@@ -109,17 +111,21 @@ const char *nvme_model_name(void) { return model_str; }
 
 int nvme_write_sector(uint64_t lba, const void *buf512) {
     if (!nvme_ready) return -1;
+    spin_lock(&nvme_lock);
     memcpy(dma_buf, buf512, 512);
     clean_dcache_range((uint64_t)dma_buf, 512);
     nvme_sqe_t cmd; memset(&cmd, 0, sizeof(cmd));
     cmd.dw[0] = 0x01; cmd.dw[1] = 1;
     cmd.dw[6] = (uint32_t)(uint64_t)dma_buf; cmd.dw[7] = (uint32_t)((uint64_t)dma_buf >> 32);
     cmd.dw[10] = (uint32_t)lba; cmd.dw[11] = (uint32_t)(lba >> 32); cmd.dw[12] = 0;
-    return submit_sync(iosq, iocq, 1, &iosq_tail, &iocq_head, &iocq_phase, &cmd);
+    int r = submit_sync(iosq, iocq, 1, &iosq_tail, &iocq_head, &iocq_phase, &cmd);
+    spin_unlock(&nvme_lock);
+    return r;
 }
 
 int nvme_read_sector(uint64_t lba, void *buf512) {
     if (!nvme_ready) return -1;
+    spin_lock(&nvme_lock);
     nvme_sqe_t cmd; memset(&cmd, 0, sizeof(cmd));
     cmd.dw[0] = 0x02; cmd.dw[1] = 1;
     cmd.dw[6] = (uint32_t)(uint64_t)dma_buf; cmd.dw[7] = (uint32_t)((uint64_t)dma_buf >> 32);
@@ -129,5 +135,6 @@ int nvme_read_sector(uint64_t lba, void *buf512) {
         __asm__ volatile("dc civac, %0\ndsb sy\n" : : "r"(dma_buf) : "memory");
         memcpy(buf512, dma_buf, 512);
     }
+    spin_unlock(&nvme_lock);
     return rc;
 }

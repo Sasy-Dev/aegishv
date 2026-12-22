@@ -307,7 +307,7 @@ static void emit_json_body(sandbox_vm_t *vm, uint32_t cid, tenant_t *t, int rc,
 }
 static void handle_api_line(char *line) {
         if (strncmp(line, "STATUS_JSON", 11) == 0) {
-        uart1_puts("{\"version\":\"1.1.0\",\"el\":"); uart1_put_dec(read_current_el());
+        uart1_puts("{\"version\":\"1.2.0\",\"el\":"); uart1_put_dec(read_current_el());
         uart1_puts(",\"gic\":"); uart1_put_dec((uint64_t)gic_get_version());
         uart1_puts(",\"fdt\":"); uart1_put_dec((uint64_t)g_hw.fdt_found);
         uart1_puts(",\"cores\":"); uart1_put_dec(online_count);
@@ -341,6 +341,28 @@ static void handle_api_line(char *line) {
         uint64_t cyc=0, us=0, cost=0;
         int rc = dispatch_vm_to_cpu(target_cpu, t, (uint64_t)(is_wasm ? agent_wasm_runner : agent_bytecode_runner), 0, 1, &cyc, &us, &cost);
         emit_json_body(vm, target_cpu, t, rc, cyc, us, cost, is_wasm); uart1_putc('\n'); return;
+    }
+        if (strncmp(line, "ADMIN_ADD_TENANT ", 17) == 0) {
+        const char *p = line + 17;
+        char adm_k[24], nk[24], ns[40], nm[20]; uint32_t tier = 0; int64_t bal = 0;
+        int i;
+        for (i=0; *p && *p!=' ' && i<23; i++) adm_k[i]=*p++; adm_k[i]=0; while(*p==' ') p++;
+        for (i=0; *p && *p!=' ' && i<23; i++) nk[i]=*p++;    nk[i]=0;    while(*p==' ') p++;
+        for (i=0; *p && *p!=' ' && i<39; i++) ns[i]=*p++;    ns[i]=0;    while(*p==' ') p++;
+        while (*p>='0' && *p<='9') { tier = tier*10 + (uint32_t)(*p-'0'); p++; } while(*p==' ') p++;
+        while (*p>='0' && *p<='9') { bal = bal*10 + (*p-'0'); p++; } while(*p==' ') p++;
+        for (i=0; *p && *p!=' ' && i<19; i++) nm[i]=*p++;    nm[i]=0;
+        int err = 200; tenant_t *adm = billing_auth(adm_k, &err);
+        if (!adm || adm->tier != TIER_ENTERPRISE) { uart1_puts("{\"error\":\"ADMIN_FORBIDDEN\",\"code\":403}\n"); return; }
+        if (billing_add_tenant(nk, ns, nm, tier, bal) == 0) {
+            uart1_puts("{\"status\":\"TENANT_CREATED\",\"api_key\":\""); uart1_puts(nk); uart1_puts("\"}\n");
+        } else uart1_puts("{\"error\":\"TENANT_LIMIT_OR_EXISTS\",\"code\":400}\n");
+        return;
+    }
+    if (strncmp(line, "NVME_SAVE", 9) == 0) {
+        int rc = billing_save_nvme();
+        uart1_puts(rc == 0 ? "{\"status\":\"NVME_SAVED\"}\n" : "{\"error\":\"NVME_ERROR\",\"code\":500}\n");
+        return;
     }
     if (strncmp(line, "BILLING", 7) == 0) { billing_dump_json_uart1(); return; }
     if (strncmp(line, "TOPUP ", 6) == 0) {
@@ -494,7 +516,7 @@ void hv_main(uint64_t boot_arg) {
                     char wblk[512], rblk[512]; memset(wblk, 0, 512); memset(rblk, 0, 512);
                     memcpy(wblk, "AEGIS_NVME_PERSIST_OK_2026", 27);
                     int wrc = nvme_write_sector(1, wblk), rrc = nvme_read_sector(1, rblk);
-                    uart_puts("  [NVMe LBA=1] Write="); uart_put_dec((uint64_t)(wrc == 0));
+                    uart_puts("  [NVMe DB] Loaded="); uart_put_dec((uint64_t)billing_loaded_from_nvme()); uart_puts(" Saves="); uart_put_dec(billing_nvme_saves()); uart_puts("\n  [NVMe LBA=1] Write="); uart_put_dec((uint64_t)(wrc == 0));
                     uart_puts(" Read="); uart_put_dec((uint64_t)(rrc == 0));
                     uart_puts(" Data=\""); uart_puts(rblk); uart_puts("\"\n");
                 }
