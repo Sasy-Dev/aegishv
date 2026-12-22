@@ -13,7 +13,7 @@ clang++ --target=wasm32 -nostdlib -fno-exceptions -fno-rtti -O2 -Wl,--no-entry -
 if command -v rustc >/dev/null 2>&1; then
     echo "[3] Compiling Rust -> WASM..."
     rustc --edition 2021 --target wasm32-unknown-unknown --crate-type cdylib -O \
-        -o build_wasm/rust.wasm examples/hello_rust.rs
+        -C link-arg=--allow-undefined -o build_wasm/rust.wasm examples/hello_rust.rs
 fi
 
 if command -v zig >/dev/null 2>&1; then

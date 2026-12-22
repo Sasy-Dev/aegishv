@@ -6,7 +6,7 @@ struct LinearLayer {
     double forward(double x) const { return w * x + b; }
 };
 
-extern "C" int main() {
+int main() {
     LinearLayer layer{2.5, 1.5};
     int result = static_cast<int>(layer.forward(4.0) * 100.0);
     const char *msg = "HELLO_FROM_CPP_WASM_IN_EL2!";
